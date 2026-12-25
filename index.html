@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<!-- Blocks every outside connection, so student details cannot be sent anywhere. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; manifest-src 'self'; form-action 'none'; base-uri 'none'">
+<title>Bonafide Maker | Eaglewood Polytechnic Institute</title>
+<meta name="theme-color" content="#e9e8ef">
+<meta name="apple-mobile-web-app-title" content="Bonafide">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Bonafide Maker</h1>
+  <p>Eaglewood Polytechnic Institute</p>
+  <button type="button" id="log-out" class="link" hidden>Log out</button>
+</header>
+<form id="unlock" hidden>
+  <h2>Log in</h2>
+  <label>ID
+    <input id="login-id" inputmode="numeric" autocomplete="username" required>
+  </label>
+  <label>Password
+    <input id="password" type="password" autocomplete="current-password" autocapitalize="none" spellcheck="false" required>
+  </label>
+  <label class="tick"><input id="show-password" type="checkbox"> Show password</label>
+  <button type="submit" class="primary">Log in</button>
+  <p id="unlock-note" class="note" aria-live="polite"></p>
+</form>
+<main id="app" hidden>
+  <div class="controls">
+    <form id="form" autocomplete="off">
+      <h2>Student details</h2>
+      <div class="pair">
+        <label>Title
+          <select id="title" required>
+            <option value="">Choose</option>
+            <option>Mr</option>
+            <option>Miss</option>
+          </select>
+        </label>
+        <label>Date
+          <input id="date" type="date" required>
+        </label>
+      </div>
+      <label>Student's full name
+        <input id="name" autocapitalize="characters" autocomplete="off" maxlength="80" required pattern=".*\S.*" title="Enter the student's name">
+      </label>
+      <label>Application ID
+        <input id="appid" maxlength="30" required pattern=".*\S.*" title="Enter the Application ID">
+      </label>
+      <label>Diploma or B.Tech
+        <select id="program" required></select>
+      </label>
+      <label>Course
+        <select id="course" required><option value="">Choose</option></select>
+      </label>
+      <div class="pair">
+        <label>Year
+          <select id="year" required><option value="">Choose</option></select>
+        </label>
+        <label>Academic year
+          <select id="academic" required></select>
+        </label>
+      </div>
+      <div class="picker">
+        <label for="photo">Photo <span class="optional">(optional)</span></label>
+        <input id="photo" type="file" accept="image/*" aria-describedby="photo-note">
+        <button type="button" id="photo-crop" hidden>Crop photo</button>
+        <button type="button" id="photo-remove" class="link" hidden>Remove photo</button>
+        <p id="photo-note" class="note" aria-live="polite"></p>
+      </div>
+    </form>
+
+    <details id="office">
+      <summary>Seal and Principal's stamp</summary>
+      <p>Choose clear photos or scans on white paper. You only do this once. They stay on this phone or computer and are not uploaded.</p>
+      <div class="picker">
+        <label for="seal">College seal</label>
+        <input id="seal" type="file" accept="image/*" aria-describedby="seal-note">
+        <button type="button" id="seal-remove" class="link" hidden>Remove seal</button>
+        <p id="seal-note" class="note" aria-live="polite"></p>
+      </div>
+      <div class="picker">
+        <label for="stamp">Principal's stamp and signature</label>
+        <input id="stamp" type="file" accept="image/*" aria-describedby="stamp-note">
+        <button type="button" id="stamp-remove" class="link" hidden>Remove stamp</button>
+        <p id="stamp-note" class="note" aria-live="polite"></p>
+      </div>
+      <div id="lock-tools" class="picker" hidden>
+        <button type="button" id="lock">Lock for the website</button>
+        <p id="lock-note" class="note" aria-live="polite"></p>
+        <output id="new-password" hidden></output>
+      </div>
+    </details>
+  </div>
+
+  <section class="result" aria-label="Certificate">
+    <canvas id="preview" role="img" aria-label="Preview of the bonafide certificate"></canvas>
+    <label class="check"><input type="checkbox" id="small"> Small file for uploading to sites like MahaDBT (under 250 KB)</label>
+    <div class="actions">
+      <button type="button" class="primary" data-format="pdf">Download PDF</button>
+      <button type="button" data-format="png">PNG</button>
+      <button type="button" data-format="jpg">JPG</button>
+      <button type="button" id="next" class="link">Next student</button>
+    </div>
+    <p id="status" class="note" aria-live="polite"></p>
+  </section>
+</main>
+<script src="logo.js"></script>
+<dialog id="cropper" aria-labelledby="crop-title">
+  <h2 id="crop-title">Crop the photo</h2>
+  <p>Drag the frame to move it. Drag a corner to resize it.</p>
+  <div id="stage">
+    <canvas id="crop"></canvas>
+    <div class="clip"><div id="shade"></div></div>
+    <div id="frame" tabindex="0" role="group" aria-label="Crop frame. Arrow keys move it, plus and minus resize it.">
+      <i data-corner="nw"></i><i data-corner="ne"></i><i data-corner="sw"></i><i data-corner="se"></i>
+    </div>
+  </div>
+  <p id="crop-note" class="note" aria-live="polite"></p>
+  <div class="actions">
+    <button type="button" id="crop-done" class="primary">Done</button>
+    <button type="button" id="crop-reset">Reset</button>
+  </div>
+</dialog>
+<script src="courses.js"></script>
+<script src="app.js"></script>
+<script src="locked.js"></script>
+<script src="lock.js"></script>
+</body>
+</html>
