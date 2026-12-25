@@ -1,8 +1,8 @@
 "use strict";
 
 // Locks the seal and stamp with a password, so that they can be stored on a public website.
-// AES-256-GCM, with a key made by PBKDF2 from the ID and a password of four random words.
-const ROUNDS = 600000;
+// AES-256-GCM, with a key made by PBKDF2 from the ID and a random password.
+const ROUNDS = 3000000;
 const UNLOCKED = STORE + "unlocked"; // remembers which lock was opened on this phone
 
 const toText = (bytes) => btoa(Array.from(new Uint8Array(bytes), (b) => String.fromCharCode(b)).join(""));
@@ -16,8 +16,17 @@ async function keyFrom(password, salt, rounds) {
     { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
 }
 
+// A made-up word and four numbers, such as Dovakilu@7315: about 400 billion possibilities.
 function newPassword() {
-  return Array.from(crypto.getRandomValues(new Uint16Array(4)), (n) => WORDS[n % 2048]).join("-");
+  const pick = (n) => {
+    const limit = 2 ** 32 - (2 ** 32 % n);
+    let r;
+    do r = crypto.getRandomValues(new Uint32Array(1))[0]; while (r >= limit);
+    return r % n;
+  };
+  let word = "";
+  for (let k = 0; k < 4; k++) word += "bdfghjklmnprstvz"[pick(16)] + "aeiou"[pick(5)];
+  return `${word[0].toUpperCase()}${word.slice(1)}@${String(pick(10000)).padStart(4, "0")}`;
 }
 
 async function lockPictures(pictures, password) {
@@ -90,12 +99,7 @@ $("unlock").addEventListener("submit", async (e) => {
 });
 
 // ---------- On this Mac only: make the locked file ----------
-if (["127.0.0.1", "localhost"].includes(location.hostname)) {
-  const words = document.createElement("script");
-  words.src = "words.js";
-  words.onload = () => { $("lock-tools").hidden = false; };
-  document.body.append(words);
-}
+if (["127.0.0.1", "localhost"].includes(location.hostname)) $("lock-tools").hidden = false;
 
 $("lock").addEventListener("click", async () => {
   const pictures = {};
@@ -105,7 +109,7 @@ $("lock").addEventListener("click", async () => {
     return;
   }
   const password = newPassword();
-  const lock = await lockPictures(pictures, secret(LOGIN_ID, password));
+  const lock = await lockPictures(pictures, secret($("login-id").value, password));
   const text = `// The locked seal and stamp. Nobody can open this without the password.\nconst LOCKED = ${JSON.stringify(lock)};\n`;
   const link = document.createElement("a");
   link.href = URL.createObjectURL(new Blob([text], { type: "text/javascript" }));
@@ -114,5 +118,5 @@ $("lock").addEventListener("click", async () => {
   setTimeout(() => URL.revokeObjectURL(link.href), 60000);
   $("new-password").textContent = password;
   $("new-password").hidden = false;
-  note("lock", `The ID is ${LOGIN_ID} and this is your password. Write it down now: it is shown only once. The locked pictures were saved as locked.js in your downloads.`);
+  note("lock", `The ID is ${$("login-id").value} and this is your password. Write it down now: it is shown only once. The locked pictures were saved as locked.js in your downloads.`);
 });
