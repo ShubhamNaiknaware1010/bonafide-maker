@@ -2,7 +2,7 @@
 
 // Locks the seal and stamp with a password, so that they can be stored on a public website.
 // AES-256-GCM, with a key made by PBKDF2 from the ID and a random password.
-const ROUNDS = 3000000;
+const ROUNDS = 10000000;
 const UNLOCKED = STORE + "unlocked"; // remembers which lock was opened on this phone
 
 const toText = (bytes) => btoa(Array.from(new Uint8Array(bytes), (b) => String.fromCharCode(b)).join(""));
