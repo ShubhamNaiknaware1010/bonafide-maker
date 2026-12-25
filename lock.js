@@ -1,7 +1,7 @@
 "use strict";
 
 // Locks the seal and stamp with a password, so that they can be stored on a public website.
-// AES-256-GCM, with a key made by PBKDF2 from the ID and a password of five random words.
+// AES-256-GCM, with a key made by PBKDF2 from the ID and a password of four random words.
 const ROUNDS = 600000;
 const UNLOCKED = STORE + "unlocked"; // remembers which lock was opened on this phone
 
@@ -17,7 +17,7 @@ async function keyFrom(password, salt, rounds) {
 }
 
 function newPassword() {
-  return Array.from(crypto.getRandomValues(new Uint16Array(5)), (n) => WORDS[n % 2048]).join("-");
+  return Array.from(crypto.getRandomValues(new Uint16Array(4)), (n) => WORDS[n % 2048]).join("-");
 }
 
 async function lockPictures(pictures, password) {
@@ -44,8 +44,12 @@ function showApp() {
 }
 
 // ---------- Log in once on each phone or computer ----------
-if (LOCKED && remembered(UNLOCKED) !== LOCKED.salt) $("unlock").hidden = false;
-else showApp();
+if (LOCKED && remembered(UNLOCKED) !== LOCKED.salt) {
+  $("unlock").hidden = false;
+  $("password").focus();
+} else {
+  showApp();
+}
 
 $("show-password").addEventListener("change", () => {
   $("password").type = $("show-password").checked ? "text" : "password";
